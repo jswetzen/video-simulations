@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert vs. forest: 1,000 years, simulated</title>
+<meta name="description" content="A runnable agent-based model of two tribes, one in a forest and one in a desert.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<main>
+<p><a href="../../">All simulations</a></p>
+<h1>Desert vs. forest, 1,000 years</h1>
+<p class="lede">In <a href="https://www.youtube.com/watch?v=tg8Yi4vVndw">this video</a>, 20 people
+start in a forest and 20 in a desert, and after 1,000 years the desert is slightly ahead. This is
+one way to test that story: a model that runs in your browser, with its assumptions shown.</p>
+
+<section aria-label="Settings">
+  <div class="controls">
+    <label>Desert farm potential <output id="o-farmRatio"></output>
+      <input type="range" id="farmRatio" min="0.6" max="3" step="0.1"><small>All irrigated land, compared with the forest's farmland</small></label>
+    <label>Harvest lost to salt <output id="o-saltMax"></output>
+      <input type="range" id="saltMax" min="0" max="0.7" step="0.05"><small>The most that irrigation salt can take in the long run</small></label>
+    <label>Fastest growth per year <output id="o-birth"></output>
+      <input type="range" id="birth" min="0.03" max="0.04" step="0.0025"><small>When there is plenty of food</small></label>
+    <label>Hardship boost <output id="o-necessity"></output>
+      <input type="range" id="necessity" min="0" max="8" step="1"><small>How much faster the desert invents farming, records and the calendar</small></label>
+  </div>
+  <div class="buttons">
+    <button class="primary" id="again">Run again</button>
+    <button id="many">Run 100 times</button>
+    <span class="note" id="seed" style="margin:0"></span>
+  </div>
+</section>
+
+<section>
+  <h2>One possible history</h2>
+  <p class="sub">People in each tribe. Dots mark inventions. Same settings, different luck each time you run it.</p>
+  <div class="legend"><span><i class="key forest"></i>Forest</span><span><i class="key desert"></i>Desert</span></div>
+  <div class="chart" id="history"></div>
+  <details><summary>Events in this run</summary><div class="scroll"><table id="events"></table></div></details>
+  <details><summary>Population table</summary><div class="scroll"><table id="population"></table></div></details>
+</section>
+
+<section>
+  <h2>100 possible histories</h2>
+  <p class="sub" id="many-sub">One run is mostly luck. Press “Run 100 times” to see how often the desert is bigger with these settings.</p>
+  <div id="many-out" hidden>
+    <div class="stats" id="stats"></div>
+    <p class="sub">Runs out of 100 where the desert is bigger, year by year</p>
+    <div class="chart" id="share"></div>
+  </div>
+</section>
+
+<section>
+  <h2>The video's story next to the model</h2>
+  <p class="sub">Forest / desert. Run it 100 times to fill in the last column.</p>
+  <div class="scroll"><table id="claims"></table></div>
+</section>
+
+<section>
+  <h2>What decides the winner?</h2>
+  <p class="sub">Runs out of 100 where the desert is bigger, from the original Python model. Choose a cell to load its settings.</p>
+  <div class="buttons" style="margin:0 0 12px" id="heat-controls">
+    <button data-year="400">Year 400</button><button data-year="1000">Year 1000</button>
+    <button data-growth="2">2% growth</button><button data-growth="1">1% growth</button>
+  </div>
+  <div class="scroll"><table class="heat" id="heat"></table></div>
+  <p class="note" style="margin-top:12px">Orange means the desert is usually bigger, green the forest, grey about even.
+  With salt, the desert often leads at year 400 and has lost the lead by year 1000.</p>
+</section>
+
+<section>
+  <h2>Where the numbers come from</h2>
+  <div class="scroll"><table>
+    <tr><th>In the model</th><th>Basis</th></tr>
+    <tr><td>20 people in each tribe; trade, a war with filled wells and a forest fire</td><td><b>Video.</b> When they happen, and whether they do, is left to chance.</td></tr>
+    <tr><td>Growth of at most 1–2% a year</td><td><b>Research</b>, for short bursts: 1–2% a year in an early farming boom in the Balkans, possibly helped by immigration
+      (<a href="https://consensus.app/papers/details/w:162824cd-bcec-41b1-bc4a-19e0eed32843/">Blagojević et al. 2024</a>). The long-run prehistoric average was only about 0.04%
+      (<a href="https://consensus.app/papers/details/w:d891ae0d-84d7-4725-b16b-f573b7f5d290/">Zahid et al. 2015</a>).</td></tr>
+    <tr><td>Irrigation salt lowers desert harvests</td><td><b>Research, but the size is a guess.</b> Barley yields in southern Iraq fell by about 65% between 2400 and 1700 BC
+      (<a href="https://www.blackwellpublishing.com/content/bpl_images/content_store/WWW_Content/9781405127042/9781405127042_goudie_CH4.pdf">Jacobsen &amp; Adams 1958</a>).
+      Powell (1985) disputes how precise those figures are, and <a href="https://consensus.app/papers/details/w:ec54dfc5-ed25-4ecd-abda-c822d0cab3b8/">Altaweel (2013)</a> finds that fallowing and leaching could limit the damage.</td></tr>
+    <tr><td>How much land the desert can irrigate</td><td><b>Guess</b>, and one of the numbers that matters most. Try the slider.</td></tr>
+    <tr><td>Size and timing of droughts, disease, migration, trade and war; how often things are invented</td><td><b>Guess.</b></td></tr>
+    <tr><td>More people means more inventions</td><td><b>Debated.</b> Argued by <a href="https://consensus.app/papers/details/w:ca38bf4b-f3bc-465e-a05f-ba4a6f6d40a6/">Richerson et al. (2009)</a>;
+      <a href="https://consensus.app/papers/details/w:5bc9f3cd-e29f-4010-bfd6-e06890a4c20d/">Collard et al. (2013)</a> found no such link among hunter-gatherers in western North America.</td></tr>
+    <tr><td>Hardship speeds up inventions that deal with water</td><td><b>Debated, and the size is a guess.</b> The same Collard study found richer technology where the environment was riskier.
+      This rule builds in an early start for the desert. Set the slider to “none” to remove it.</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:12px">Code: <a href="https://github.com/jswetzen/video-simulations/tree/main/simulations/desert-vs-forest">the Python model and this page</a>.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
