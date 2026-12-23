@@ -69,3 +69,7 @@ Seen a "simulation" video that deserves a real one? Open this repo in Claude Cod
 the claims, digs up the research, builds the model and lets the results fall where they may. 🎲
 
 ⭐ **Star the repo** if you like your simulations simulated!
+
+## 📄 License
+
+[MIT](LICENSE). Use it, change it, build on it.
