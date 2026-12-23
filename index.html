@@ -3,19 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video simulations</title>
+<title>Video simulations, actually simulated</title>
+<meta name="description" content="Stories from “simulation” videos, rebuilt as real models you can run in your browser.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-<h1>Video simulations</h1>
-<p class="lede">Some videos tell a story and call it a simulation. Here the same scenarios are
-built as models you can run, with every assumption shown.</p>
+<h1>What if you really ran it? 🧪</h1>
+<p class="lede">Some videos tell a great story and call it a simulation. Here the same scenarios are
+rebuilt as real models. Change the rules, press run, and see whether the story holds up.</p>
 <ul class="cards">
-  <li><a href="simulations/desert-vs-forest/"><strong>Desert vs. forest</strong>
-  <span>Two tribes, 1,000 years. Which one ends up bigger, and what does it depend on?</span></a></li>
+  <li><a href="simulations/desert-vs-forest/">
+    <svg id="preview" viewBox="0 0 900 180" role="img" aria-label="Forest and desert populations over 1,000 years in one simulated history"></svg>
+    <strong>🏜️ Desert vs. forest 🌲</strong>
+    <span>20 people each, 1,000 years. The desert often takes an early lead, but its fields are slowly
+    filling with salt. Can it stay ahead?</span>
+    <span class="legend"><span><i class="key forest"></i>Forest</span><span><i class="key desert"></i>Desert</span>
+    <span id="caption"></span></span>
+    <b class="go">Run the simulation →</b></a></li>
 </ul>
-<p><a href="https://github.com/jswetzen/video-simulations">Source code on GitHub</a></p>
+<p class="note">Every assumption is labelled: from the video, from research, debated, or a guess.
+<a href="https://github.com/jswetzen/video-simulations">Source code on GitHub</a></p>
 </main>
+<script type="module">
+import { simulate } from "./simulations/desert-vs-forest/model.js";
+const seed = 1 + Math.floor(Math.random() * 1000), run = simulate(seed);
+const max = Math.max(...run.forest, ...run.desert);
+for (const tribe of ["forest", "desert"]) {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("class", "line");
+  path.setAttribute("vector-effect", "non-scaling-stroke");
+  path.style.stroke = `var(--${tribe})`;
+  path.setAttribute("d", run[tribe].map((v, i) => `${i ? "L" : "M"}${(i * 0.9).toFixed(1)} ${(175 - (v / max) * 165).toFixed(1)}`).join(""));
+  document.getElementById("preview").append(path);
+}
+document.getElementById("caption").textContent = "Simulated just now. Reload for another history.";
+document.querySelector(".cards a").hash = new URLSearchParams({ seed });
+</script>
 </body>
 </html>
