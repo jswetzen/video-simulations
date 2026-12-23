@@ -18,6 +18,7 @@ No install. Move a slider, rewrite history. 🎚️
 
 **What's inside:**
 
+- 🎬 Playback: watch huts spread, fields turn white and forests burn, year by year
 - 👨‍👩‍👧 Households that grow, split, migrate and die out
 - 💡 Inventions that build on each other: farming ➜ kiln ➜ smelting ➜ bronze ➜ iron
 - 🌵 Droughts, 🦠 disease, 🤝 trade and ⚔️ war, none of them scripted

@@ -1,4 +1,5 @@
 import { simulate, DEFAULTS, YEARS } from "./model.js";
+import { createPlayer } from "./scene.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -30,7 +31,7 @@ function fill(table, head, rows, numeric = false) {
 }
 
 // Line chart over years 0..1000 with a crosshair. series: [{name, color, values}]
-function lineChart(host, { series, max, ticks, label, dots = [], reference, tip }) {
+function lineChart(host, { series, max, ticks, label, dots = [], reference, tip, onPick }) {
   const W = Math.max(280, host.clientWidth), H = 320, L = 44, R = series.length > 1 ? 64 : 16, T = 20, B = 28;
   const x = (year) => L + (year / YEARS) * (W - L - R), y = (v) => H - B - (v / max) * (H - T - B);
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", tabindex: 0, "aria-label": label });
@@ -50,7 +51,8 @@ function lineChart(host, { series, max, ticks, label, dots = [], reference, tip 
     for (const s of series) root.append(svg("text", { class: "end", x: W - R + 8, y: y(s.values[YEARS]) + 4 }, s.name));
 
   const cross = svg("line", { class: "cross", y1: T, y2: H - B, visibility: "hidden" });
-  root.append(cross);
+  const playhead = svg("line", { class: "playhead", y1: T, y2: H - B, visibility: "hidden" });
+  root.append(playhead, cross);
   const box = el("div", { className: "tip", hidden: true });
   let year = YEARS / 2;
   const show = (next) => {
@@ -63,6 +65,7 @@ function lineChart(host, { series, max, ticks, label, dots = [], reference, tip 
   };
   const hide = () => { box.hidden = true; cross.setAttribute("visibility", "hidden"); };
   const onPointer = (e) => show(Math.round(((e.clientX - root.getBoundingClientRect().left - L) / (W - L - R)) * YEARS));
+  if (onPick) root.addEventListener("click", (e) => { onPointer(e); onPick(year); });
   root.addEventListener("pointermove", onPointer);
   root.addEventListener("pointerdown", onPointer);
   root.addEventListener("pointerleave", hide);
@@ -71,20 +74,25 @@ function lineChart(host, { series, max, ticks, label, dots = [], reference, tip 
   root.addEventListener("keydown", (e) => {
     const step = { ArrowLeft: -10, ArrowRight: 10 }[e.key];
     if (step) { e.preventDefault(); show(year + step); }
+    if (e.key === "Enter" && onPick) onPick(year);
   });
   host.replaceChildren(root, box);
+  return (at) => { playhead.setAttribute("x1", x(at)); playhead.setAttribute("x2", x(at)); playhead.setAttribute("visibility", "visible"); };
 }
 const row = (key, value, text) => el("div", {}, ...(key ? [el("i", { className: `key ${key}` })] : []), el("b", { textContent: value }), ` ${text}`);
 
 const COLOR = { forest: "var(--forest)", desert: "var(--desert)" };
 const NAME = { forest: "Forest", desert: "Desert", both: "Both" };
+let movePlayhead = () => {};
+const player = createPlayer((year) => movePlayhead(year));
 const isInvention = (e) => e.who !== "both" && e.what !== "disease";
 
 function drawHistory() {
   const top = Math.max(...current.forest, ...current.desert);
   const step = [100, 200, 500, 1000, 2000, 5000].find((s) => top / s <= 5) ?? 10000;
   const max = Math.ceil(top / step) * step;
-  lineChart($("history"), {
+  movePlayhead = lineChart($("history"), {
+    onPick: player.seek,
     series: ["forest", "desert"].map((t) => ({ name: NAME[t], color: COLOR[t], values: current[t] })),
     max, ticks: Array.from({ length: max / step + 1 }, (_, i) => i * step),
     label: `Population over 1,000 years. At year 1000: forest ${fmt(current.forest[YEARS])}, desert ${fmt(current.desert[YEARS])}.`,
@@ -95,6 +103,7 @@ function drawHistory() {
         .map((e) => el("div", { textContent: `${e.year}: ${NAME[e.who].toLowerCase()}, ${e.what}` })),
     ],
   });
+  movePlayhead(player.year());
   fill($("events"), ["Year", "Tribe", "Event"], current.events.map((e) => [e.year, NAME[e.who], e.what]));
   fill($("population"), ["Year", "Forest", "Desert"],
     Array.from({ length: 11 }, (_, i) => [i * 100, fmt(current.forest[i * 100]), fmt(current.desert[i * 100])]), true);
@@ -161,6 +170,7 @@ function update() {
   $("seed").textContent = `Run number ${state.seed}`;
   history.replaceState(null, "", `#${new URLSearchParams(state)}`);
   current = simulate(state.seed, state);
+  player.load(current);
   drawHistory(); drawClaims();
 }
 function settingsChanged() {
@@ -195,7 +205,7 @@ for (const [k, v] of new URLSearchParams(location.hash.slice(1))) {
   else if (KEYS.includes(k) && n >= +input.min && n <= +input.max) state[k] = n;
 }
 for (const k of KEYS) $(k).addEventListener("input", (e) => { state[k] = Number(e.target.value); settingsChanged(); });
-$("again").onclick = () => { state.seed++; update(); };
+$("again").onclick = () => { state.seed++; player.seek(0); update(); };
 $("many").onclick = runMany;
 $("heat-controls").onclick = (e) => {
   const { year, growth } = e.target.dataset;

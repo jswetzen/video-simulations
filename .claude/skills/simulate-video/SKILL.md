@@ -39,8 +39,9 @@ video right?". `simulations/desert-vs-forest/` is the worked example.
    next to the model. Report which values flip the outcome and which don't matter. Check at more
    than one point in time: an early lead can reverse.
 6. **Page.** `simulations/<slug>/index.html`, sharing the root `style.css`: sliders for what
-   matters, one run, 100 runs, the video's claims beside the model's, the sweep, and the table of
-   sources. Settings live in the URL so a link reproduces them. Plain HTML and JavaScript, no
+   matters, one run with an animated playback (`scene.js`), 100 runs, the video's claims beside the model's, the sweep, and the table of
+   sources. The playback only draws what
+   the model computes, and says which parts are just for show. Settings live in the URL so a link reproduces them. Plain HTML and JavaScript, no
    build step.
 7. **Check.** If the model is ported to JavaScript, compare it with the Python sweep over many
    runs (`compare-grid.mjs`). Open the page at desktop and phone width, light and dark.

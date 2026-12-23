@@ -35,7 +35,24 @@ one way to test that story: a model that runs in your browser, with its assumpti
 
 <section>
   <h2>One possible history</h2>
-  <p class="sub">People in each tribe. Dots mark inventions. Same settings, different luck each time you run it.</p>
+  <p class="sub">Press play and watch it unfold. Same settings, different luck each time you run it.</p>
+  <div class="tribes">
+    <div><span><i class="key forest"></i>Forest people</span> <b id="pop-forest"></b><ul class="techs" id="techs-forest"></ul></div>
+    <div><span><i class="key desert"></i>Desert people</span> <b id="pop-desert"></b><ul class="techs" id="techs-desert"></ul></div>
+  </div>
+  <canvas id="scene" role="img" aria-label="Animated map of the forest and desert tribes. The same data is in the chart and tables below."></canvas>
+  <div class="player">
+    <button class="primary" id="play">▶ Play</button>
+    <input type="range" id="year" min="0" max="1000" step="1" value="0" aria-label="Year">
+    <output id="o-year" for="year"></output>
+    <select id="speed" aria-label="Playback speed">
+      <option value="8">Slow</option><option value="25" selected>Normal</option><option value="80">Fast</option>
+    </select>
+  </div>
+  <ol class="news" id="news" aria-label="Latest events"></ol>
+  <p class="note">Each hut is 10 people. Fields turn white as salt builds up and brown in a drought; trees burn if war starts a fire.
+  Numbers and events come from the model, but it has no map, so where things are drawn is only for show.</p>
+  <p class="sub">People in each tribe. Dots mark inventions. Click the chart to jump to a year.</p>
   <div class="legend"><span><i class="key forest"></i>Forest</span><span><i class="key desert"></i>Desert</span></div>
   <div class="chart" id="history"></div>
   <details><summary>Events in this run</summary><div class="scroll"><table id="events"></table></div></details>

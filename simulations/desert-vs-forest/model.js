@@ -28,7 +28,7 @@ export function simulate(seed, { farmRatio, saltMax, birth, necessity } = DEFAUL
     name, land, farm, scarcity, material, homes: [20], known: {}, pop: 20, k: land, damage: 0, salt: 0, history: [20],
   });
   const f = tribe("forest", 400, 3, 0, "wood"), d = tribe("desert", 80, 15 * farmRatio, 1, "ore");
-  const events = [];
+  const events = [], salt = [0], damage = [0], dry = [false];
   let contact = false, quarrel = 0, drought = 0;
 
   const count = (t) => { t.pop = 0; for (const s of t.homes) t.pop += s; };
@@ -57,6 +57,7 @@ export function simulate(seed, { farmRatio, saltMax, birth, necessity } = DEFAUL
   for (let year = 1; year <= YEARS; year++) {
     if (drought) drought--;
     f.k = capacity(f); d.k = capacity(d);
+    dry.push(drought > 0);
     if (rand() < 0.02) drought = 3 + Math.floor(rand() * 8);
     if (d.known.farming) d.salt += 0.0035 * (saltMax - d.salt);
     live(f); live(d); count(f); count(d);
@@ -89,6 +90,7 @@ export function simulate(seed, { farmRatio, saltMax, birth, necessity } = DEFAUL
     }
     count(f); count(d);
     f.history.push(f.pop); d.history.push(d.pop);
+    salt.push(d.salt); damage.push(f.damage);
   }
-  return { forest: f.history, desert: d.history, events, known: { forest: f.known, desert: d.known } };
+  return { forest: f.history, desert: d.history, salt, damage, dry, events, known: { forest: f.known, desert: d.known } };
 }
