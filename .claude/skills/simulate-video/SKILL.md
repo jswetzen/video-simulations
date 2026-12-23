@@ -42,7 +42,7 @@ video right?". `simulations/desert-vs-forest/` is the worked example.
    matters, one run with an animated playback (`scene.js`), 100 runs, the video's claims beside the model's, the sweep, and the table of
    sources. The playback only draws what
    the model computes, and says which parts are just for show. Settings live in the URL so a link reproduces them. Plain HTML and JavaScript, no
-   build step.
+   build step. Copy the GoatCounter visitor-count script line from the root `index.html`, just before `</body>`.
 7. **Check.** If the model is ported to JavaScript, compare it with the Python sweep over many
    runs (`compare-grid.mjs`). Open the page at desktop and phone width, light and dark.
 8. **Publish.** Add it to the root `index.html` and `README.md`. Draft a video comment for the
